@@ -17,7 +17,7 @@
   var PULL_EVERY_MS = 90 * 1000;    // fetch saved progress at most every 90 s per tab
   var FLUSH_DELAY_MS = 8000;        // save changes ~8 s after the last change
   // Progress keys that get synced (theme settings stay per-device).
-  var SYNC_RE = /^(?:lexica|athoi)(?!Theme|IndexTheme)[A-Za-z0-9_]{1,40}$/;
+  var SYNC_RE = /^(?:lexica|othoy|athoi)(?!Theme|IndexTheme)[A-Za-z0-9_]{1,40}$/;
 
   var PROFILE_KEY = 'lexicaProfile';   // matches SYNC_RE, so it is saved to the account automatically
   var PROFILE_MAX = 45000;             // keep the saved profile well under a spreadsheet-cell limit
@@ -347,14 +347,28 @@
       if (!items[key] && !m.keys[key]) m.keys[key] = { base: 0, dirty: now };
     });
     saveMeta(m);
+    if (changed) {
+      refreshAvatars();
+      try { window.dispatchEvent(new CustomEvent('lexica:profile-updated')); } catch (e) {}
+    }
     if (changed && allowReload) reloadOnce();
     return changed;
   }
 
+  function refreshAvatars() {
+    try {
+      var t = document.getElementById('lexicaProfileTop');
+      if (t) paintAvatar(t, guestMode ? { n: 'Guest', p: '', c: 2 } : null);
+      var mp = document.querySelector('#drw [data-lexica-menu-profile] span:first-child');
+      if (mp) paintAvatar(mp, guestMode ? { n: 'Guest', p: '', c: 2 } : null);
+    } catch (e) {}
+  }
+
+  var pullPromise = null, inflightPromise = null;
   function pullAndReconcile(allowReload) {
     var s = getSession();
     if (!s) return Promise.resolve(false);
-    return api({ action: 'pull', token: s.token }).then(function (r) {
+    pullPromise = api({ action: 'pull', token: s.token }).then(function (r) {
       if (r && r.ok) {
         try { sessionStorage.setItem(PULL_KEY, String(Date.now())); } catch (e) {}
         ready = true;
@@ -364,11 +378,14 @@
       if (r && r.auth && !window.LEXICA_LOGIN_PAGE) { clearSession(); goLogin(); }
       return false;
     });
+    return pullPromise;
   }
 
   function flush(keepalive, depth) {
     var s = getSession();
-    if (!ready || inflight || !s) return Promise.resolve();
+    if (!s) return Promise.resolve();
+    if (!ready) return (pullPromise || pullAndReconcile(false)).then(function () { return ready ? flush(keepalive, depth) : undefined; });
+    if (inflight) return (inflightPromise || Promise.resolve()).then(function () { return hasDirty() ? flush(keepalive, depth) : undefined; });
     var m = loadMeta(), items = {}, sent = {}, n = 0, k;
     for (k in m.keys) {
       if (!m.keys[k].dirty) continue;
@@ -380,7 +397,7 @@
     }
     if (!n) return Promise.resolve();
     inflight = true;
-    return api({ action: 'push', token: s.token, items: items }, keepalive).then(function (r) {
+    inflightPromise = api({ action: 'push', token: s.token, items: items }, keepalive).then(function (r) {
       inflight = false;
       if (!r) return;
       if (r.ok) {
@@ -399,6 +416,7 @@
         scheduleFlush();                                  // network problem: try again later
       }
     });
+    return inflightPromise;
   }
 
   // Called by login.html right after a successful login.
@@ -418,6 +436,10 @@
 
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') flush(true);
+    else if (document.visibilityState === 'visible' && !window.LEXICA_LOGIN_PAGE && getSession()) {
+      var lp = 0; try { lp = parseInt(sessionStorage.getItem(PULL_KEY) || '0', 10); } catch (e) {}
+      if (Date.now() - lp > 10000) pullAndReconcile(false).then(function () { return flush(); });
+    }
   });
   window.addEventListener('pagehide', function () { flush(true); });
 
@@ -454,6 +476,17 @@
     else { if (guestInfo() && !isGuest()) endGuest(true); goLogin(); return; }   // expired guest: wipe and ask to sign in
   }
 
+  // One-time migration: copy legacy athoi* keys to othoy* if othoy* is absent
+  try {
+    for (var mi = 0; mi < LS.length; mi++) {
+      var mk = LS.key(mi);
+      if (mk && mk.indexOf('athoi') === 0) {
+        var nk = 'othoy' + mk.slice(5);
+        if (nativeGet.call(LS, nk) === null) nativeSet.call(LS, nk, nativeGet.call(LS, mk));
+      }
+    }
+  } catch (e) {}
+
   if (!guestMode) ownerCheck(session.username);   // runs before the page reads its progress
 
   var last = 0;
@@ -467,9 +500,10 @@
 
   var lastPull = 0;
   try { lastPull = parseInt(sessionStorage.getItem(PULL_KEY) || '0', 10); } catch (e) {}
+  var onProfilePage = /profile\.html$/.test(location.pathname);
   if (guestMode) { /* nothing is sent anywhere: progress stays in this browser */ }
-  else if (Date.now() - lastPull < PULL_EVERY_MS) { ready = true; if (hasDirty()) scheduleFlush(); }
-  else pullAndReconcile(true).then(function () { return flush(); });
+  else if (!onProfilePage && Date.now() - lastPull < PULL_EVERY_MS) { ready = true; if (hasDirty()) scheduleFlush(); }
+  else pullAndReconcile(!onProfilePage).then(function () { return flush(); });
 
   /* ---------- top bar: profile picture button (next to the theme switch) + menu entries ---------- */
   function displayName() { return guestMode ? 'Guest' : (getProfile().n || session.username); }
@@ -581,7 +615,7 @@
     var force = /[?&]slowtest\b/.test(location.search);
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    var THEME_LS_KEY = window.LEXICA_THEME_KEY || ((document.documentElement.lang === 'bn' || nativeGet.call(LS, 'athoiথিম') !== null) ? 'athoiথিম' : 'lexicaTheme');
+    var THEME_LS_KEY = window.LEXICA_THEME_KEY || ((document.documentElement.lang === 'bn' || nativeGet.call(LS, 'othoyথিম') !== null || nativeGet.call(LS, 'athoiথিম') !== null) ? 'othoyথিম' : 'lexicaTheme');
     function theme() { try { return LS.getItem(THEME_LS_KEY) || 'vivid'; } catch (e) { return 'vivid'; } }
     function snoozed() { try { return Date.now() < parseInt(nativeGet.call(LS, TIP_KEY) || '0', 10); } catch (e) { return false; } }
     function snooze(ms) { try { nativeSet.call(LS, TIP_KEY, String(Date.now() + ms)); } catch (e) {} }

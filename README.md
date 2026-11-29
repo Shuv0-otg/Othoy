@@ -39,7 +39,7 @@ flowchart LR
     A --> M["Gmail<br/>verification codes"]
 ```
 
-- **Frontend:** static pages hosted on GitHub Pages. `auth.js` is loaded first on every page—it guards the page, syncs `athoi*` and `lexica*` progress, and shows the profile button.
+- **Frontend:** static pages hosted on GitHub Pages. `auth.js` is loaded first on every page—it guards the page, syncs `othoy*` and `lexica*` progress, and shows the profile button.
 - **Backend:** shared Google Apps Script web app (`backend/Code.gs` from Lexica). It stores data in a Google Sheet and sends verification codes through Gmail.
 - **Cost:** free.
 
@@ -52,20 +52,20 @@ flowchart LR
 ├── profile.html        # Profile and account settings
 ├── auth.js             # Page guard, sync engine, password rules
 ├── favicon.svg         # App icon
-├── athoi-mixed.html    # Mixed random test across all 13 subjects
-├── athoi-ant.html      # বিপরীতার্থক শব্দ (Antonyms)
-├── athoi-brief.html    # এক কথায় প্রকাশ (One-word substitution)
-├── athoi-dict.html     # অভিধান / বানান (Dictionary & Spelling)
-├── athoi-homo.html     # সমোচ্চারিত ভিন্নার্থক শব্দ (Homonyms)
-├── athoi-idiom.html    # বাগধারা (Idioms)
-├── athoi-lang.html     # বাংলা ভাষা ও ব্যাকরণ (Language & Grammar)
-├── athoi-letter.html   # ধ্বনি ও বর্ণ (Phonetics & Letters)
-├── athoi-prov.html     # প্রবাদ-প্রবচন (Proverbs)
-├── athoi-sound.html    # ধ্বনি পরিবর্তন (Sound Changes)
-├── athoi-syn.html      # সমার্থক শব্দ (Synonyms)
-├── athoi-term.html     # পারিভাষিক শব্দ (Terminology)
-├── athoi-trans.html    # অনুবাদ (Translation)
-└── athoi-word.html     # শব্দভাণ্ডার (Vocabulary)
+├── othoy-mixed.html    # Mixed random test across all 13 subjects
+├── othoy-ant.html      # বিপরীতার্থক শব্দ (Antonyms)
+├── othoy-brief.html    # এক কথায় প্রকাশ (One-word substitution)
+├── othoy-dict.html     # অভিধান / বানান (Dictionary & Spelling)
+├── othoy-homo.html     # সমোচ্চারিত ভিন্নার্থক শব্দ (Homonyms)
+├── othoy-idiom.html    # বাগধারা (Idioms)
+├── othoy-lang.html     # বাংলা ভাষা ও ব্যাকরণ (Language & Grammar)
+├── othoy-letter.html   # ধ্বনি ও বর্ণ (Phonetics & Letters)
+├── othoy-prov.html     # প্রবাদ-প্রবচন (Proverbs)
+├── othoy-sound.html    # ধ্বনি পরিবর্তন (Sound Changes)
+├── othoy-syn.html      # সমার্থক শব্দ (Synonyms)
+├── othoy-term.html     # পারিভাষিক শব্দ (Terminology)
+├── othoy-trans.html    # অনুবাদ (Translation)
+└── othoy-word.html     # শব্দভাণ্ডার (Vocabulary)
 ```
 
 ## Getting started
@@ -74,7 +74,7 @@ flowchart LR
 
 Othoy shares the same Google Apps Script backend (`backend/Code.gs`) as Lexica so users can log in with the same account:
 
-1. Ensure `backend/Code.gs` is updated with the `athoi*` sync key pattern and deployed as a **New version** in your Apps Script project.
+1. Ensure `backend/Code.gs` is updated with the `othoy*` sync key pattern and deployed as a **New version** in your Apps Script project.
 2. In `auth.js`, confirm `API_URL` points to your `/exec` web app URL.
 
 ### 2. Frontend (GitHub Pages)
