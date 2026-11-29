@@ -19,10 +19,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&family=Hind+Siliguri:wght@400;600&family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
 <style>
-/* ---------- tokens: the same four themes as the rest of Lexica ---------- */
-:root{--bg:#f4efe6;--sf:#fffdf8;--sf2:#efe6d8;--ink:#1e1916;--mut:#6d6258;--ln:#e3d7c6;--pr:#7c2f45;--pr2:#5e2234;--prt:#f8e8ec;--prg:#7c2f45;--onp:#fff8f6;--bad:#a33b32;--badt:#fbeceb;--ok:#1d6b45;--okt:#e5f5ec;--fld:#f4efe6;--cardbg:#fffdf8;--ring:#7c2f45;--sh:0 1px 2px rgba(20,33,43,.06),0 12px 32px -14px rgba(20,33,43,.25);--disp:"Tiro Bangla",Georgia,"Hind Siliguri",serif;--body:Figtree,"Hind Siliguri",system-ui,sans-serif;color-scheme:light}
-[data-theme=dark]{--bg:#14110f;--sf:#1e1a17;--sf2:#2a2420;--ink:#f6efe8;--mut:#b3a69c;--ln:#3a322c;--pr:#e0a3ad;--pr2:#f0c2c8;--prt:#3a2428;--prg:#e0a3ad;--onp:#2a1216;--bad:#f0b0a8;--badt:#3d221f;--ok:#8fd0ae;--okt:#163028;--fld:#14110f;--cardbg:#1e1a17;--ring:#e0a3ad;--sh:0 1px 2px rgba(0,0,0,.4),0 14px 36px -14px rgba(0,0,0,.6);color-scheme:dark}
-[data-theme=vivid]{--bg:#7c2f45;--sf:rgba(255,255,255,.07);--sf2:rgba(255,255,255,.11);--ink:#f5f2ff;--mut:#b9b1de;--ln:rgba(255,255,255,.17);--pr:#a78bfa;--pr2:#7c5cff;--prt:rgba(167,139,250,.2);--prg:linear-gradient(135deg,#7c5cff,#22d3ee);--onp:#fff;--bad:#fb7185;--badt:rgba(251,113,133,.17);--ok:#34d399;--okt:rgba(52,211,153,.17);--fld:rgba(255,255,255,.07);--cardbg:rgba(32,12,26,.74);--ring:linear-gradient(135deg,#e0457b,#f59e0b,#fcd34d);--sh:0 14px 40px -16px rgba(0,0,0,.75);--disp:Sora,Figtree,"Hind Siliguri",system-ui,sans-serif;color-scheme:dark}
+/* ---------- tokens: Othoy's 3 themes (Light, Vivid, Dark) ---------- */
+:root{--bg:#f4efe6;--sf:#fffdf8;--sf2:#efe6d8;--ink:#1e1916;--mut:#6d6258;--ln:#e3d7c6;--pr:#7c2f45;--pr2:#5e2234;--prt:#f8e8ec;--prg:linear-gradient(135deg,#7c2f45,#9e3d58);--onp:#fff8f6;--bad:#a33b32;--badt:#fbeceb;--ok:#1d6b45;--okt:#e5f5ec;--fld:#f4efe6;--cardbg:#fffdf8;--edbg:linear-gradient(145deg,#5e2234 0%,#7c2f45 60%,#a8563a 100%);--ring:#7c2f45;--sh:0 1px 2px rgba(30,25,22,.06),0 12px 32px -14px rgba(30,25,22,.25);--disp:"Tiro Bangla",Georgia,"Hind Siliguri",serif;--body:Figtree,"Hind Siliguri",system-ui,sans-serif;color-scheme:light}
+[data-theme=dark]{--bg:#14110f;--sf:#1e1a17;--sf2:#2a2420;--ink:#f6efe8;--mut:#b3a69c;--ln:#3a322c;--pr:#e0a3ad;--pr2:#f0c2c8;--prt:#3a2428;--prg:linear-gradient(135deg,#e0a3ad,#e4c07a);--onp:#2a1216;--bad:#f0b0a8;--badt:#3d221f;--ok:#8fd0ae;--okt:#163028;--fld:#14110f;--cardbg:#1e1a17;--edbg:linear-gradient(145deg,#2a1216 0%,#4f202c 60%,#6e3d28 100%);--ring:#e0a3ad;--sh:0 1px 2px rgba(0,0,0,.4),0 14px 36px -14px rgba(0,0,0,.6);color-scheme:dark}
+[data-theme=vivid]{--bg:#140711;--sf:rgba(255,255,255,.07);--sf2:rgba(255,255,255,.11);--ink:#f5f2ff;--mut:#cbbcd4;--ln:rgba(255,255,255,.17);--pr:#f0a6bc;--pr2:#e0457b;--prt:rgba(240,166,188,.2);--prg:linear-gradient(135deg,#e0457b,#f59e0b);--onp:#fff;--bad:#fb7185;--badt:rgba(251,113,133,.17);--ok:#34d399;--okt:rgba(52,211,153,.17);--fld:rgba(255,255,255,.07);--cardbg:rgba(32,12,26,.76);--edbg:linear-gradient(145deg,#3d0f24 0%,#7c2f45 55%,#b8562b 100%);--ring:linear-gradient(135deg,#e0457b,#f59e0b,#fcd34d);--sh:0 14px 40px -16px rgba(0,0,0,.75);--disp:Sora,Figtree,"Hind Siliguri",system-ui,sans-serif;color-scheme:dark}
 
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -48,10 +48,12 @@ h1,h2{margin:0}
 
 /* ---------- layout ---------- */
 .wrap{max-width:960px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
-.editorial{position:sticky;top:76px;overflow:hidden;border-radius:22px;padding:26px 22px;color:#fff8f6;background:linear-gradient(145deg,#4f192b 0%,#7c2f45 55%,#b8562b 100%);box-shadow:0 20px 44px -18px rgba(124,47,69,.5)}
+.editorial{position:sticky;top:76px;overflow:hidden;border-radius:22px;padding:26px 22px;color:#fff8f6;background:var(--edbg);box-shadow:0 20px 44px -18px rgba(124,47,69,.5)}
 .ed-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);font:600 12px/1 var(--body)}
 .editorial h2{margin:16px 0 8px;font:600 24px/1.2 "Tiro Bangla",Georgia,serif;color:#fff}
 .editorial p{margin:0;font-size:14px;line-height:1.55;color:rgba(255,248,246,.85)}
+.ed-link{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff8f6;text-decoration:none;font:600 13px/1 var(--body);transition:background .15s,transform .15s}
+.ed-link:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
 .panels{display:grid;gap:16px;min-width:0}
 @media(max-width:820px){.wrap{grid-template-columns:1fr;max-width:680px}.editorial{position:static}}
 .panel{background:var(--cardbg);border:1px solid var(--ln);border-radius:22px;padding:24px;box-shadow:var(--sh)}
@@ -128,11 +130,11 @@ input[type=text]:focus,input[type=password]:focus,input[type=email]:focus,input[
 [data-theme=vivid] body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(40% 35% at 18% 14%,rgba(224,69,123,.5),transparent 70%),radial-gradient(34% 30% at 88% 22%,rgba(245,158,11,.34),transparent 70%),radial-gradient(40% 36% at 68% 92%,rgba(139,92,246,.34),transparent 70%);animation:aur 20s ease-in-out infinite alternate}
 @keyframes aur{to{transform:translate(4%,3%) rotate(8deg) scale(1.08)}}
 [data-theme=vivid] .panel,[data-theme=vivid] .tsw,[data-theme=vivid] .hb{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-[data-theme=vivid] .bar{background:rgba(11,8,32,.62)}
+[data-theme=vivid] .bar{background:rgba(20,7,17,.62)}
 [data-theme=vivid] .me h1{background:linear-gradient(90deg,#fff 10%,#ffd1dc 50%,#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent}
 [data-theme=vivid] .btn.p{box-shadow:0 10px 28px -10px rgba(224,69,123,.9)}
 [data-theme=vivid] .logo i{color:#fff}
-[data-theme=vivid] .sw button[aria-pressed=true]{box-shadow:0 0 0 3px #1a1240,0 0 0 5px #fff}
+[data-theme=vivid] .sw button[aria-pressed=true]{box-shadow:0 0 0 3px #200c1a,0 0 0 5px #fff}
 
 /* ---------- Studio ---------- */
 
@@ -163,6 +165,7 @@ input[type=text]:focus,input[type=password]:focus,input[type=email]:focus,input[
     <span class="ed-pill">অথৈ &middot; Othoy</span>
     <h2>Your shared study identity.</h2>
     <p>Your profile photo, display name, and progress sync automatically across Othoy and Lexica on every device.</p>
+    <a class="ed-link" data-twin-link href="https://shuv0-otg.github.io/" target="_blank" rel="noopener noreferrer">Open Lexica &#8599;</a>
   </aside>
   <div class="panels">
 
@@ -323,7 +326,7 @@ input[type=text]:focus,input[type=password]:focus,input[type=email]:focus,input[
 
   /* ---------- theme (shared with every other Lexica page) ---------- */
   var THEMES = ['light', 'vivid', 'dark', 'studio'];
-  var BARS = { light: '#12786a', vivid: '#7c2f45', dark: '#0d151b', studio: '#050507' };
+  var BARS = { light: '#7c2f45', vivid: '#140711', dark: '#14110f' };
   function applyTheme(t) {
     if (THEMES.indexOf(t) < 0) t = 'vivid';
     document.documentElement.dataset.theme = t;

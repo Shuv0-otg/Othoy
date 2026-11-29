@@ -10,6 +10,9 @@
  */
 (function () {
   var API_URL = 'https://script.google.com/macros/s/AKfycbzy2r7bBSFZOU67nUx4GigaOb1WIdinsmKvW_FoQyf3AULQG_6avbzWvZvvtnzmNJ5D/exec';
+  var LEXICA_URL = 'https://shuv0-otg.github.io/';
+  var OTHOY_URL  = 'https://shuv0-otg.github.io/Othoy/';
+  var IS_OTHOY   = (window.LEXICA_THEME_KEY === 'othoyথিম') || document.documentElement.lang === 'bn' || /othoy/i.test(document.title);
 
   var KEY = 'lexica.session', CHECK_KEY = 'lexica.checked';
   var META_KEY = 'lexica.syncmeta', PULL_KEY = 'lexica.pulledAt', RELOAD_KEY = 'lexica.reloadAt';
@@ -554,6 +557,11 @@
       btn.addEventListener('click', function () { if (!guestMode || confirm('End guest session? Your guest progress on this device will be deleted.')) logout(); });
       nav.appendChild(h);
       nav.appendChild(pa);
+      var tw = document.createElement('a');
+      tw.href = 'collab.html';
+      tw.setAttribute('data-lexica-menu-twin', '1');
+      tw.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>' + (IS_OTHOY ? 'Othoy \u00d7 Lexica' : 'Lexica \u00d7 Othoy') + '</span>';
+      nav.appendChild(tw);
       nav.appendChild(btn);
     }
     // Studio page: full-screen menu
@@ -564,6 +572,13 @@
       pl.setAttribute('data-lexica-menu-profile', '1');
       pl.textContent = guestMode ? 'Sign in to save progress' : 'Profile';
       list.appendChild(pl);
+    }
+    if (list && !list.querySelector('[data-lexica-menu-twin]')) {
+      var tl = document.createElement('a');
+      tl.href = 'collab.html';
+      tl.setAttribute('data-lexica-menu-twin', '1');
+      tl.textContent = IS_OTHOY ? 'Othoy \u00d7 Lexica' : 'Lexica \u00d7 Othoy';
+      list.appendChild(tl);
     }
     if (list && !list.querySelector('[data-lexica-menu-logout]')) {
       var a = document.createElement('a');
