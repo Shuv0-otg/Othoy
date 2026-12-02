@@ -305,7 +305,8 @@ function random(){const p=RP().length;R.n=Math.max(1,Math.min(R.w,p||1));
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;if(k==='all')R.p=['all'];else{let a=R.p.filter(x=>x!=='all');a=a.includes(k)?a.filter(x=>x!==k):[...a,k];R.p=a.length?a:['all']}random()});
  $('#ta').onclick=()=>{R.k=[...KINDS];random()};$('#tn').onclick=()=>{R.k=[];random()};$('#go').onclick=()=>{const c=Math.min(Math.max(1,Math.floor(+nn.value)||R.n),RP().length);R.w=R.n=c;start(shuf(RP()).slice(0,c),`মিশ্র · ${c}টি প্রশ্ন`,'rand')}}
 /* TEST ENGINE */
-function start(list,title,mode,ck){if(!list.length)return;RF='all';T={list,title,mode,ck,i:0,a:[],t0:Date.now(),fin:false,mk:(S.mk||[1,0]).slice()};quiz()}
+function setTm(v){S.tm=(v===''||v===null)?null:Math.max(0,Math.floor(+v)||0);save();route()}
+function start(list,title,mode,ck){if(!list.length)return;RF='all';const limMin=(S.tm===0)?0:(S.tm>0?S.tm:list.length);T={list,title,mode,ck,i:0,a:[],t0:Date.now(),lim:limMin*60,fin:false,mk:(S.mk||[1,0]).slice()};quiz()}
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function quiz(){const q=T.list[T.i],a=T.a[T.i],done=a!=null,n=T.list.length,LT='কখগঘঙ';
  $('#nd').innerHTML=$('#nm').innerHTML='';
@@ -318,11 +319,11 @@ function quiz(){const q=T.list[T.i],a=T.a[T.i],done=a!=null,n=T.list.length,LT='
  <div class="nv">${T.list.map((x,i)=>`<button class="${T.a[i]!=null?(T.a[i]===x.a?'c':'w'):''} ${i===T.i?'cur':''}" onclick="T.i=${i};quiz()">${i+1}</button>`).join('')}</div>`);
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
  {const f=document.querySelector(done?'.btn.p':'.opt');f&&f.focus({preventScroll:true})}
- clearInterval(timer);timer=setInterval(()=>{const e=$('#tm');e?e.textContent=fmt((Date.now()-T.t0)/1000|0):clearInterval(timer)},1000)}
+ clearInterval(timer);const tick=()=>{const e=$('#tm');if(!e){clearInterval(timer);return}const el=(Date.now()-T.t0)/1000|0;if(T.lim>0){const rem=Math.max(0,T.lim-el);e.textContent=fmt(rem);e.style.color=rem<=60?'var(--bad)':'';if(rem<=0){clearInterval(timer);finish(true)}}else{e.textContent=fmt(el)}};tick();timer=setInterval(tick,1000)}
 function pick(i){if(!T||T.fin||T.a[T.i]!=null)return;T.a[T.i]=i;quiz()}
 function tgo(d){T.i=Math.max(0,Math.min(T.list.length-1,T.i+d));quiz()}
 function quit(){if(!T.a.some(x=>x!=null)||confirm('পরীক্ষা ছেড়ে যাবেন? আপনার উত্তরগুলো হারিয়ে যাবে।')){T=null;route()}}
-function finish(){const un=T.list.length-T.a.filter(x=>x!=null).length;if(un&&!confirm(`${un}টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও শেষ করবেন?`))return;
+function finish(auto){const un=T.list.length-T.a.filter(x=>x!=null).length;if(!auto&&un&&!confirm(`${un}টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও শেষ করবেন?`))return;
  T.fin=true;T.sec=(Date.now()-T.t0)/1000|0;T.s=T.list.filter((q,i)=>T.a[i]===q.a).length;const pc=Math.round(T.s/T.list.length*100);
  T.list.forEach((q,i)=>{if(T.a[i]==null||T.a[i]===q.a)return;if(S.mist.indexOf(q.n)<0)S.mist.push(q.n)});const wg=T.list.filter((q,i)=>T.a[i]!=null&&T.a[i]!==q.a).length;T.m=T.s*T.mk[0]-wg*T.mk[1];
  if(T.ck)S.done[T.ck]=Math.max(S.done[T.ck]||0,pc);T.d=Date.now();S.hist.unshift({d:T.d,n:T.title,s:T.s,t:T.list.length,sec:T.sec,mk:T.mk,m:T.m,L:T.list.map(q=>q.n),A:Array.from({length:T.list.length},(_,i)=>T.a[i]==null?-1:T.a[i])});S.hist=S.hist.slice(0,150);save();syncOut();route();if(pc>=80)confetti()}
@@ -341,7 +342,7 @@ const bnd=d=>new Date(d).toLocaleString('bn-BD').replace('AM','পূর্ব�
 function favT(n,f){tog('fav',n);typeof syncOut==='function'&&syncOut();f()}
 function mkTxt(c,w){return `+${fm(c)} প্রতি সঠিকে · ${w?'−'+fm(w)+' প্রতি ভুলে':'নেগেটিভ মার্কিং নেই'}`}
 function setMk(c,w){c=Math.max(0,c||0);w=Math.max(0,w||0);S.mk=[c,w];save();const y=scrollY;(location.hash==='#alpha'?alpha:random)();scrollTo(0,y)}
-function mkBox(){const [c,w]=S.mk||[1,0];return `<div class="card mkb"><div class="mkh"><b>নম্বর প্রদান</b><span class="mut">${mkTxt(c,w)}</span></div><div class="mkg"><label>সঠিক উত্তরে নম্বর<input type="number" step="0.25" min="0" value="${c}" onchange="setMk(+this.value,${w})"></label><label>ভুল উত্তরে নেগেটিভ নম্বর<input type="number" step="0.05" min="0" value="${w}" onchange="setMk(${c},+this.value)"></label></div><div class="row" style="gap:6px;margin-top:12px">${[0,.25,.33,.5,1].map(x=>`<button class="chip ${w===x?'on':''}" onclick="setMk(${c},${x})">${x?'−'+x:'নেগেটিভ নেই'}</button>`).join('')}</div></div>`}
+function mkBox(){const [c,w]=S.mk||[1,0];return `<div class="card mkb"><div class="mkh"><b>নম্বর প্রদান</b><span class="mut">${mkTxt(c,w)}</span></div><div class="mkg"><label>সঠিক উত্তরে নম্বর<input type="number" step="0.25" min="0" value="${c}" onchange="setMk(+this.value,${w})"></label><label>ভুল উত্তরে নেগেটিভ নম্বর<input type="number" step="0.05" min="0" value="${w}" onchange="setMk(${c},+this.value)"></label></div><div class="row" style="gap:6px;margin-top:12px">${[0,.25,.33,.5,1].map(x=>`<button class="chip ${w===x?'on':''}" onclick="setMk(${c},${x})">${x?'−'+x:'নেগেটিভ নেই'}</button>`).join('')}</div></div><div class="card mkb"><div class="mkh"><b>সময়সীমা</b><span class="mut">${S.tm===0?'সীমাহীন সময়':(S.tm>0?S.tm+' মিনিট':'স্বাভাবিক (প্রশ্নপ্রতি ১ মি.)')}</span></div><div class="mkg"><label>কাস্টম সময় (মিনিট)<input type="number" min="1" max="300" placeholder="প্রশ্নপ্রতি ১ মি." value="${S.tm>0?S.tm:''}" onchange="setTm(this.value===''?null:Math.max(1,+this.value))"></label></div><div class="row" style="gap:6px;margin-top:12px"><button class="chip ${S.tm==null?'on':''}" onclick="setTm(null)">স্বাভাবিক (১ মি./প্রশ্ন)</button>${[10,15,30,45,60].map(x=>`<button class="chip ${S.tm===x?'on':''}" onclick="setTm(${x})">${x} মি.</button>`).join('')}<button class="chip ${S.tm===0?'on':''}" onclick="setTm(0)">সীমাহীন</button></div></div>`}
 function openRes(i){const h=S.hist[i];if(!h||!h.L){alert('এই পুরোনো পরীক্ষার শুধু সারসংক্ষেপ সংরক্ষিত আছে, তাই পূর্ণ রিভিউ দেখা যাবে না।');return}const list=h.L.map(n=>byN[n]);if(list.some(x=>!x)){alert('এই পরীক্ষার কিছু প্রশ্ন আর পাওয়া যাচ্ছে না।');return}T={list,title:h.n,mode:'saved',i:0,a:h.A.map(x=>x<0?null:x),t0:0,fin:true,s:h.s,sec:h.sec,mk:h.mk||[1,0],m:h.m,d:h.d,view:true};route()}
 function delRes(i){if(confirm('এই সংরক্ষিত ফলাফল মুছবেন?')){S.hist.splice(i,1);save();progress()}}
 function rmMist(n){S.mist=S.mist.filter(x=>x!==n);save();typeof syncOut==='function'&&syncOut();progress()}
