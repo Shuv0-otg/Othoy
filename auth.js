@@ -10,7 +10,7 @@
  */
 (function () {
   var API_URL = 'https://script.google.com/macros/s/AKfycbzy2r7bBSFZOU67nUx4GigaOb1WIdinsmKvW_FoQyf3AULQG_6avbzWvZvvtnzmNJ5D/exec';
-  var LEXICA_URL = 'https://shuv0-otg.github.io/';
+  var LEXICA_URL = 'https://shuv0-otg.github.io/Lexica/';
   var OTHOY_URL  = 'https://shuv0-otg.github.io/Othoy/';
   var IS_OTHOY   = (window.LEXICA_THEME_KEY === 'othoyথিম') || document.documentElement.lang === 'bn' || /othoy/i.test(document.title);
 
