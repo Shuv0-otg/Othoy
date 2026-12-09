@@ -603,6 +603,11 @@
     document.head.appendChild(st);
     var wire = document.querySelectorAll('[data-lexica-logout]');
     for (var i = 0; i < wire.length; i++) wire[i].addEventListener('click', function (e) { e.preventDefault(); logout(); });
+    var tsw = document.getElementById('tsw');
+    var header = tsw && tsw.closest('header');
+    var logo = header && header.querySelector('.logo');
+    var back = header && header.querySelector('.back-home');
+    if (back && logo && back.parentNode === logo.parentNode) logo.parentNode.insertBefore(back, logo);
     addHeaderButton();
     addMenuItem();
     // Some pages rebuild their menu; put the items back if that happens.
