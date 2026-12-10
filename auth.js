@@ -129,61 +129,15 @@
   }
 
 
-  /* ---------- v8: password strength (same rules as the server; the server has the final say) ---------- */
-  var PW_MIN = 10, PW_MAX = 100;
-  var COMMON_PW = ['password','passw0rd','password1','password12','password123','password1234','123456','1234567','12345678','123456789',
-    '1234567890','0123456789','111111','000000','123123','654321','987654321','qwerty','qwerty123','qwertyuiop','1q2w3e4r','1q2w3e4r5t',
-    '1qaz2wsx','qazwsx','abc123','abcd1234','abcdefgh','iloveyou','welcome','welcome1','welcome123','admin','admin123','administrator',
-    'letmein','letmein123','monkey','dragon','football','baseball','master','sunshine','princess','shadow','superman','batman','trustno1',
-    'freedom','whatever','login','passpass','changeme','secret','lexica','student','school','bangladesh','bangla','dhaka','chittagong',
-    'mypassword','testtest','test1234','default','guest','hello123','google','facebook','allah','bismillah','muhammad','ronaldo','messi',
-    'cricket','shakib','tamim'];
-  function hasRun(s, len) {
-    var rows = ['abcdefghijklmnopqrstuvwxyz', '0123456789', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-    for (var r = 0; r < rows.length; r++) {
-      var seq = rows[r], rev = seq.split('').reverse().join('');
-      for (var i = 0; i + len <= seq.length; i++) if (s.indexOf(seq.substr(i, len)) !== -1 || s.indexOf(rev.substr(i, len)) !== -1) return true;
-    }
-    return false;
-  }
-  // Returns '' when fine, otherwise a short message.
+  /* ---------- password length rules ---------- */
+  var PW_MIN = 8, PW_MAX = 20;
   function passwordProblem(pw, username, email) {
     pw = String(pw || '');
     if (pw.length < PW_MIN) return 'Password must be at least ' + PW_MIN + ' characters.';
     if (pw.length > PW_MAX) return 'Password must be at most ' + PW_MAX + ' characters.';
-    if (/^\s|\s$/.test(pw)) return 'Password must not start or end with a space.';
-    if (!/[a-z]/.test(pw) || !/[A-Z]/.test(pw)) return 'Use both lowercase and UPPERCASE letters.';
-    if (!/\d/.test(pw)) return 'Add at least one number.';
-    if (!/[^A-Za-z0-9]/.test(pw)) return 'Add at least one symbol, like ! @ # $ % & * ?';
-    var uniq = {}, n = 0, i;
-    for (i = 0; i < pw.length; i++) if (!uniq[pw.charAt(i)]) { uniq[pw.charAt(i)] = 1; n++; }
-    if (n < 6) return 'Too many repeated characters. Use more different characters.';
-    if (/(.)\1{2,}/.test(pw)) return 'Do not repeat the same character 3 or more times in a row.';
-    var low = pw.toLowerCase(), stripped = low.replace(/[^a-z0-9]/g, '');
-    var plain = low.replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[4@]/g, 'a').replace(/[5$]/g, 's').replace(/7/g, 't').replace(/[^a-z0-9]/g, '');
-    for (i = 0; i < COMMON_PW.length; i++) {
-      var w = COMMON_PW[i];
-      if (stripped === w || plain === w) return 'That password is too common. Pick something harder to guess.';
-      if (w.length >= 6 && plain.indexOf(w) !== -1 && plain.length <= w.length + 5) return 'That password is built on a very common word. Pick something harder to guess.';
-    }
-    if (stripped.indexOf('lexica') !== -1) return 'Do not use the site name in your password.';
-    if (hasRun(low, 4)) return 'Avoid easy runs like 1234, abcd or qwer.';
-    var u = String(username || '').toLowerCase().replace(/_/g, '');
-    if (u.length >= 3 && (stripped.indexOf(u) !== -1 || plain.indexOf(u) !== -1)) return 'Your password must not contain your username.';
-    var local = String(email || '').toLowerCase().split('@')[0].replace(/[^a-z0-9]/g, '');
-    if (local.length >= 4 && stripped.indexOf(local) !== -1) return 'Your password must not contain your email name.';
     return '';
   }
-  // 0..4 for the meter (0 = rejected). Only a guide; passwordProblem() decides.
-  function passwordScore(pw, username, email) {
-    if (!pw) return 0;
-    if (passwordProblem(pw, username, email)) return pw.length >= PW_MIN ? 1 : 0;
-    var s = 2;
-    if (pw.length >= 14) s++;
-    if (pw.length >= 18 || /[^A-Za-z0-9].*[^A-Za-z0-9]/.test(pw) && pw.length >= 14) s++;
-    return Math.min(4, s);
-  }
-  // Puts a live strength bar + rule message under an input. getCtx() returns {username, email}.
+  // Preserve the helper for callers while showing only the simple length rule.
   function attachMeter(input, getCtx) {
     if (!input || input.getAttribute('data-meter')) return;
     input.setAttribute('data-meter', '1');
@@ -192,25 +146,13 @@
     var box = document.createElement('div');
     box.setAttribute('aria-live', 'polite');
     box.style.cssText = 'margin-top:7px;font-size:12.5px;line-height:1.35';
-    var bar = document.createElement('div');
-    bar.style.cssText = 'height:5px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden';
-    var fill = document.createElement('div');
-    fill.style.cssText = 'height:100%;width:0;border-radius:99px;transition:width .25s,background .25s';
-    bar.appendChild(fill);
     var txt = document.createElement('div');
-    txt.style.cssText = 'margin-top:5px;opacity:.9';
-    box.appendChild(bar); box.appendChild(txt);
+    txt.style.cssText = 'opacity:.9';
+    box.appendChild(txt);
     input.parentNode.insertBefore(box, input.nextSibling);
-    var COLORS = ['#e5484d', '#e5484d', '#e8a33d', '#4cae6a', '#12a37f'], NAMES = ['Too weak', 'Too weak', 'Okay', 'Strong', 'Very strong'];
     function update() {
-      var c = (getCtx && getCtx()) || {}, v = input.value;
-      if (!v) { fill.style.width = '0'; txt.textContent = 'Min ' + PW_MIN + ' characters with UPPER and lower case letters, a number and a symbol.'; return; }
-      var bad = passwordProblem(v, c.username, c.email), sc = passwordScore(v, c.username, c.email);
-      fill.style.width = (sc ? sc * 25 : 8) + '%';
-      fill.style.background = COLORS[sc];
-      txt.textContent = bad ? bad : NAMES[sc] + ' password.';
+      txt.textContent = 'Password: 8–20 characters.';
     }
-    input.addEventListener('input', update);
     update();
   }
 

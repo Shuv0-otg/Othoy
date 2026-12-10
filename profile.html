@@ -265,8 +265,8 @@ input[type=text]:focus,input[type=password]:focus,input[type=email]:focus,input[
           <div class="f"><label class="lbl" for="pOld">Current password</label>
             <input id="pOld" data-pw type="password" autocomplete="current-password"></div>
           <div class="f"><label class="lbl" for="pNew">New password</label>
-            <input id="pNew" data-pw type="password" autocomplete="new-password" maxlength="100">
-            <div class="hint">At least 8 characters.</div></div>
+            <input id="pNew" data-pw type="password" autocomplete="new-password" maxlength="20">
+            <div class="hint">Choose any password from 8 to 20 characters.</div></div>
           <div class="f"><label class="lbl" for="pNew2">Repeat new password</label>
             <input id="pNew2" data-pw type="password" autocomplete="new-password"></div>
           <label class="chk"><input type="checkbox" data-showpw> Show passwords</label>
@@ -284,14 +284,39 @@ input[type=text]:focus,input[type=password]:focus,input[type=email]:focus,input[
             <div class="f"><label class="lbl" for="oCode">Code from your email</label>
               <input id="oCode" class="codein" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
             <div class="f"><label class="lbl" for="oNew">New password</label>
-              <input id="oNew" data-pw type="password" autocomplete="new-password" maxlength="100">
-              <div class="hint">At least 8 characters.</div></div>
+              <input id="oNew" data-pw type="password" autocomplete="new-password" maxlength="20">
+              <div class="hint">Choose any password from 8 to 20 characters.</div></div>
             <div class="f"><label class="lbl" for="oNew2">Repeat new password</label>
               <input id="oNew2" data-pw type="password" autocomplete="new-password"></div>
             <label class="chk"><input type="checkbox" data-showpw> Show passwords</label>
             <div class="msg" id="mPwOtp" role="alert"></div>
             <div class="actions"><button type="submit" class="btn p">Set new password</button><button type="button" class="linkbtn" id="oResend">Send a new code</button></div>
           </div>
+        </form>
+      </div>
+    </div>
+
+
+    <div class="srow">
+      <div class="shead" style="cursor:default"><span><b>2-step verification</b><small id="twoFactorStatus">Checking account setting…</small></span></div>
+      <div class="sbody" style="display:block">
+        <form id="twoFactorEnable" novalidate>
+          <p class="lead">When enabled, signing in on Lexica or Othoy also requires a code sent to your account email.</p>
+          <div class="msg" id="mTwoFactorEnable" role="alert"></div>
+          <div class="actions"><button type="button" class="btn p" id="twoFactorStart">Enable with email code</button></div>
+          <div id="twoFactorCodeStep" hidden>
+            <p class="lead">Enter the 6-digit code sent to <strong id="twoFactorEmail"></strong>.</p>
+            <div class="f"><label class="lbl" for="twoFactorCode">Confirmation code</label>
+              <input id="twoFactorCode" class="codein" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
+            <div class="actions"><button type="submit" class="btn p">Confirm and enable</button></div>
+          </div>
+        </form>
+        <form id="twoFactorDisable" hidden novalidate>
+          <p class="lead">Enter your password to turn off the extra sign-in code.</p>
+          <div class="f"><label class="lbl" for="twoFactorPassword">Current password</label>
+            <input id="twoFactorPassword" type="password" autocomplete="current-password" maxlength="100"></div>
+          <div class="msg" id="mTwoFactorDisable" role="alert"></div>
+          <div class="actions"><button type="submit" class="btn">Turn off 2-step verification</button></div>
         </form>
       </div>
     </div>
@@ -539,8 +564,49 @@ input[type=text]:focus,input[type=password]:focus,input[type=email]:focus,input[
   });
   ['oCode', 'mCode'].forEach(function (id) { $(id).oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); }; });
 
-  // Show the current email (masked) if the server tells us.
-  A.api({ action: 'me', token: S.token }).then(function (r) { if (r && r.ok && r.emailHint) { $('curMail').textContent = r.emailHint; $('oAddr').textContent = r.emailHint; } });
+
+  /* optional email two-step verification */
+  var twoFactorChallenge = null;
+  function showTwoFactor(enabled) {
+    $('twoFactorStatus').textContent = enabled ? 'Enabled for Lexica and Othoy.' : 'Off. Password-only sign-in is active.';
+    $('twoFactorEnable').hidden = !!enabled;
+    $('twoFactorDisable').hidden = !enabled;
+    $('twoFactorCodeStep').hidden = true;
+    $('twoFactorPassword').value = '';
+    $('twoFactorCode').value = '';
+    twoFactorChallenge = null;
+  }
+  A.api({ action: 'me', token: S.token }).then(function (r) {
+    if (!r || !r.ok) return;
+    if (r.emailHint) { $('curMail').textContent = r.emailHint; $('oAddr').textContent = r.emailHint; }
+    showTwoFactor(!!r.twoFactorEnabled);
+  });
+  $('twoFactorCode').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); };
+  $('twoFactorStart').onclick = function () {
+    run($('twoFactorEnable'), 'mTwoFactorEnable', { action: 'two_factor_start' }, function (r) {
+      twoFactorChallenge = r.challenge;
+      $('twoFactorEmail').textContent = r.emailHint || 'your account email';
+      $('twoFactorCodeStep').hidden = false;
+      $('twoFactorCode').focus();
+    });
+  };
+  $('twoFactorEnable').onsubmit = function (e) {
+    e.preventDefault();
+    var code = $('twoFactorCode').value;
+    if (!twoFactorChallenge || !/^\d{6}$/.test(code)) return say('mTwoFactorEnable', 'Enter the 6-digit email code.');
+    run(this, 'mTwoFactorEnable', { action: 'two_factor_confirm', challenge: twoFactorChallenge, code: code }, function () {
+      showTwoFactor(true); done('2-step verification enabled for Lexica and Othoy.');
+    });
+  };
+  $('twoFactorDisable').onsubmit = function (e) {
+    e.preventDefault();
+    var password = $('twoFactorPassword').value;
+    if (!password) return say('mTwoFactorDisable', 'Enter your current password.');
+    run(this, 'mTwoFactorDisable', { action: 'two_factor_disable', password: password }, function () {
+      showTwoFactor(false); done('2-step verification turned off.');
+    });
+  };
+
 
   /* username */
   $('bUser').onsubmit = function (e) {
@@ -557,10 +623,6 @@ input[type=text]:focus,input[type=password]:focus,input[type=email]:focus,input[
       renderView(); done('Username changed to @' + S.username + '.');
     });
   };
-
-  /* live password strength meters */
-  A.attachMeter($('pNew'), function () { return { username: S.username }; });
-  A.attachMeter($('oNew'), function () { return { username: S.username }; });
 
   /* password: tabs */
   function pwTab(otp) {

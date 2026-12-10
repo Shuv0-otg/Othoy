@@ -157,7 +157,7 @@ input[type=checkbox]{accent-color:var(--pr);width:16px;height:16px;margin:0}
           <input id="lPass" name="password" type="password" autocomplete="current-password" maxlength="100" required></div>
         <button class="btn" type="submit">Continue</button>
         <div class="center" style="margin-top:6px"><button type="button" class="link" id="forgot">Forgot password?</button></div>
-        <p class="hint center">We will email you a 6-digit code to finish logging in.</p>
+        <p class="hint center">Email verification is only required if you enable 2-step verification.</p>
       </form>
 
       <form id="regForm" autocomplete="on" novalidate hidden>
@@ -166,10 +166,10 @@ input[type=checkbox]{accent-color:var(--pr);width:16px;height:16px;margin:0}
           <div class="hint">3&ndash;20 characters: letters, numbers, underscore.</div></div>
         <div class="f"><label for="rEmail">Email</label>
           <input id="rEmail" name="email" type="email" autocomplete="email" maxlength="120" required>
-          <div class="hint">We send your login codes here.</div></div>
+          <div class="hint">Used for account recovery and optional 2-step verification.</div></div>
         <div class="f"><label for="rPass">Password</label>
-          <input id="rPass" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="100" required>
-          <div class="hint">10+ characters with UPPER and lower case letters, a number and a symbol.</div></div>
+          <input id="rPass" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="20" required>
+          <div class="hint">Choose any password from 8 to 20 characters.</div></div>
         <div class="f"><label for="rPass2">Repeat password</label>
           <input id="rPass2" type="password" autocomplete="new-password" required></div>
         <button class="btn" type="submit">Create account</button>
@@ -216,8 +216,8 @@ input[type=checkbox]{accent-color:var(--pr);width:16px;height:16px;margin:0}
         <div class="f"><label for="rCode" class="center">Code from your email</label>
           <input id="rCode" class="code" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required></div>
         <div class="f"><label for="nPass">New password</label>
-          <input id="nPass" type="password" autocomplete="new-password" minlength="10" maxlength="100" required>
-          <div class="hint">At least 8 characters.</div></div>
+          <input id="nPass" type="password" autocomplete="new-password" minlength="8" maxlength="20" required>
+          <div class="hint">Choose any password from 8 to 20 characters.</div></div>
         <div class="f"><label for="nPass2">Repeat new password</label>
           <input id="nPass2" type="password" autocomplete="new-password" required></div>
         <label class="row" style="margin-bottom:14px"><input type="checkbox" id="showPw2"> Show passwords</label>
@@ -331,6 +331,12 @@ input[type=checkbox]{accent-color:var(--pr);width:16px;height:16px;margin:0}
     show('code');
     startCooldown(60);
   }
+  function finishLogin(r) {
+    A.setSession({ token: r.token, username: r.username });
+    $('wait').textContent = 'Loading your saved progress\u2026';
+    var go = function () { location.replace(next); };
+    Promise.race([A.syncOnLogin(r.username), new Promise(function (res) { setTimeout(res, 12000); })]).then(go, go);
+  }
 
   $('loginForm').onsubmit = function (e) {
     e.preventDefault(); if (busy) return;
@@ -340,13 +346,9 @@ input[type=checkbox]{accent-color:var(--pr);width:16px;height:16px;margin:0}
     A.api({ action: 'login', username: u, password: p }).then(function (r) {
       setBusy(false);
       if (!r.ok) return msg(r.error || 'Could not log in.');
-      toCode(r);
+      if (r.challenge) toCode(r); else finishLogin(r);
     });
   };
-
-  /* live password strength meters */
-  A.attachMeter($('rPass'), function () { return { username: $('rUser').value.trim().toLowerCase(), email: $('rEmail').value.trim().toLowerCase() }; });
-  A.attachMeter($('nPass'), function () { var i = $('fId').value.trim().toLowerCase(); return i.indexOf('@') > 0 ? { email: i } : { username: i }; });
 
   $('guestBtn').onclick = function () {
     if (A.startGuest()) location.replace(next);
@@ -365,7 +367,7 @@ input[type=checkbox]{accent-color:var(--pr);width:16px;height:16px;margin:0}
     A.api({ action: 'register', username: u, email: em, password: p }).then(function (r) {
       setBusy(false);
       if (!r.ok) return msg(r.error || 'Could not create the account.');
-      toCode(r);
+      finishLogin(r);
     });
   };
 
@@ -376,10 +378,7 @@ input[type=checkbox]{accent-color:var(--pr);width:16px;height:16px;margin:0}
     msg(''); setBusy(true);
     A.api({ action: 'verify', challenge: challenge, code: c }).then(function (r) {
       if (!r.ok) { setBusy(false); $('code').select(); return msg(r.error || 'Could not verify the code.'); }
-      A.setSession({ token: r.token, username: r.username });
-      $('wait').textContent = 'Loading your saved progress\u2026';
-      var go = function () { location.replace(next); };
-      Promise.race([A.syncOnLogin(r.username), new Promise(function (res) { setTimeout(res, 12000); })]).then(go, go);
+      finishLogin(r);
     });
   }
   $('codeForm').onsubmit = function (e) { e.preventDefault(); submitCode(); };
